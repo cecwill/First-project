@@ -1,0 +1,212 @@
+func main() {
+
+    // integers :
+    var firstnumber int = 9
+    secondnumber := int8(125)
+    thirdnumber:= int16(32765)
+    fourthnumber := int32(2147483647)
+    fifthnumber := int64(9223344556677889)
+}
+strings
+func main() {
+    // define user input 
+    var username string = "wilfred"
+    message := "Hello,my good friend!\nHope you are doing well.""
+
+}
+func main() {
+    // unsigned intergers :
+    var firstnumber uint = 55
+    secondnumber := uint8(247)
+    thirdnumber := uint16(65545)
+    fourthnumber := uint32(423456789)
+    fifthnumber := uint64(8512345678999944)
+}
+func main() {
+    // float:
+    var pi float64 = 3.16
+    thirdnum := float32(90.60)
+    fourthnum := float64(0.000000000000078)
+}
+func main() {
+    // boolean variables 
+    var isloggedin bool = true
+    haspaid:= false 
+    isadmin := true
+}
+func main() {}
+    fizz := 3
+    buzz := 5
+    for i := 1; i <= 100; i++ {// loop from 1-100
+        if i%fizz == 0 && i%buzz == 0 {divisible by both 3 and 5 
+            fmt.Println("FizzBuzz")
+        } else if i%fizz == 0 {// divisible by 3
+            fmt.Println("Fizz")
+        } else if i%buzz == 0 {// divisible by 5
+            fmt.Println("Buzz")
+        } else {// not divisible by 3 or 5
+            fmt.Println(i)
+        }
+    }
+struct
+type user struct {
+id int
+name string 
+createdat time.Time
+
+}
+method
+// method to validate a user
+func (u*user) validate() error {
+      if u.name == "" {
+      return errors.new("name is required")
+      }
+      if strings.Contains(u.name, "admin") {
+      return errors.new("name cannot contain 'admin'")
+      }
+      return nil
+}
+
+// method to connect to databse
+func (db *database) connect() error {
+    // simulate connection logic
+    fmt.println("connected to databse:", db connection")
+}
+
+interfaces
+type userservice interface {
+    createuser(id int) error
+    getuser(id int) (user,error)
+}
+
+type userrespository interface {
+          save(u *user) error
+          FindByID(id int) (*user, error)
+      }
+
+      type logger interface {
+      log(message string) 
+}
+implementing the structs and method that reference the interfaces
+//wilfred's implimentation of the userRespository interface
+type wilfredrespsitory struct {
+      db *wilfred.db
+}
+
+func (m *wilfredrespository) save (user *user) error {
+-, err := m.db.execute(""INSERT INTO users (u.id,u.name,u.Email,u.createda)VALUE(?,?)
+return err
+}
+
+func (m *wilfredrespository) FindByID(id int) (*user, error) {
+      // Query the database for the user with the given id
+      return user{},nil
+}
+    
+// console logger implementation
+    type consolelogger struct{}
+
+    func (consolelogger) log(message string) {
+    fmt.Println("[LOG]", message)
+    }
+
+type userservice struct {
+    repo   userrespository
+    logger logger
+}
+
+func NewUserservice(repo userrespository,logger logger)*userservice{
+     return &userservice{repo: repo, logger logger}
+}
+
+func (s *userservice)creatuser(u user) error {
+      if error := u.validate(); error != nil {
+      return error}
+}
+s.logger.log ("creating user: "+ u.name)
+return S.repo.save
+}"
+
+func (s *userservice) getuser(id int) (user, error) {
+    s.logger.log ("fetching user with id: " + Wilfred.Nuel(id)
+return s.repo.findbyid(ID)
+}
+
+func main() {
+    // initialize dependencies
+    Wilfredrepo := &wilfredrespository{db:connecttodatabase()}
+    consolelogger := &consolelogger{}
+    
+    // inject dependencies into the service
+    userService := NewUserservice(Wilfredrepo, consolelogger)
+
+    // use the service 
+    user := user{name:"Wilfred,Email:Wilfred@gmail.com"}
+    if error :=userservice.createuser(user); error !=nil{
+
+    }
+}
+
+arrays
+var numbers [5]int = [5]int{1, 2, 3, 4, 5}
+fruits := [3]string{"apple", "banana", "orange"}
+
+slice
+// using make function to create a slice
+var numbers []int = make([]int,5)
+// initializing a slice directly
+fruits := []string{"apple", "banana", "orange"}
+fruits=append(fruits,"grape")
+
+maps
+// using make function to create a map
+var userages := make(map[string]int{
+     "Alice": 25,
+     "Bob": 30,
+     "Charlie": 35,
+    }
+}
+
+channels
+package main
+
+import (
+    "fmt"
+    "sync"
+)
+    func genratenumbers(ch chan int, wg *sync.waitgroup) {
+    defer wg.done() // notify the waitgroup when the goroutine is done
+    for i := 1; i <= 5; i++ {
+        ch <- i // send data to the channel
+        }
+    }
+      
+func printnumbers(ch chan int, wg *sync.waitgroup) {
+      defer wg.done() // notify the waitgroup when the goroutine is done
+       for i := 1; i <=5; i++ {
+       number := <-ch// receive data from the channel
+       fmt.Println("Received:", number)
+       }
+      }    
+
+func main() {
+      ch := make(chan int) 
+       wg := &sync.waitgroup{} // initialize the waitgroup 
+      wg.add(2) // add two goroutines to the waitgroup
+       go generatenumbers(ch, wg) // start the goroutine to generate numbers
+         go printnumbers(ch, wg) // start the goroutine to print numbers
+       
+        wg.wait() // wait for both goroutines to finish
+        fmt.Println("All goroutines finished.")
+      }
+}
+
+# set your identity
+git config --global user.name "Wilfred Nuel". 
+git config --global user.email "wilfred442@outlook.com"
+
+default branch name for new repos
+git config --global init.defaultBranch main
+
+git config --list 
+ 
