@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package payment.v1;
+
+option go_package = "github.com/JpEbuka/opay/proto/payment/v1;paymentv1";
+
+// PaymentService is opay's public gRPC contract for synchronous payment
+// operations. Other services (chowdeck, ...) call this API — they never
+// touch this service's database directly.
+service PaymentService {
+  // CapturePayment debits the caller-supplied user's wallet for a
+  // caller-owned order and records the transaction. Calling it again with
+  // the same order_id after a successful capture returns the original
+  // transaction rather than debiting twice (idempotent on order_id).
+  rpc CapturePayment(CapturePaymentRequest) returns (CapturePaymentResponse);
+}
+
+enum CaptureStatus {
+  CAPTURE_STATUS_UNSPECIFIED = 0;
+  CAPTURE_STATUS_CAPTURED = 1;
+  CAPTURE_STATUS_INSUFFICIENT_BALANCE = 2;
+  CAPTURE_STATUS_WALLET_NOT_FOUND = 3;
+}
+
+message CapturePaymentRequest {
+  // user_id identifies whose wallet to debit - the caller (e.g. chowdeck)
+  // already knows this from the order/cart, the same way trip-service's
+  // RequestTrip takes an explicit rider_id rather than inferring it from
+  // the caller's own service-account token.
+  string user_id = 1;
+  // order_id is opaque to opay - it's the caller's own order identifier,
+  // used only as the idempotency key for this capture.
+  string order_id = 2;
+  int64 amount_cents = 3;
+}
+
+message CapturePaymentResponse {
+  string transaction_id = 1;
+  CaptureStatus status = 2;
+  int64 balance_after_cents = 3;
+}

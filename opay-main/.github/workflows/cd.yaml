@@ -1,0 +1,52 @@
+name: CD
+
+# Runs on the self-hosted runner registered on the machine hosting the
+# platform's shared cluster - GitHub-hosted runners can't reach it. Trigger
+# is deliberately push-only (no pull_request): a self-hosted runner
+# executes whatever this workflow file says, so allowing PR triggers would
+# let anyone opening a PR run arbitrary jobs on that machine.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, dms-server]
+    steps:
+      # clean: false - .env lives directly in this runner's checked-out
+      # workspace (gitignored, never committed - see repo root .env.example
+      # for the shape). Default clean: true runs `git clean -ffdx`, which
+      # removes ignored files too and would wipe it before every run.
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+
+      # GHCR via GITHUB_TOKEN. Deliberately does NOT call `docker login` -
+      # Docker Desktop 29.x auto-detects an available native credential
+      # helper (docker-credential-desktop/osxkeychain, both on this
+      # runner's PATH) even when config.json has no credsStore key, and
+      # that helper needs an interactive session a background
+      # launchd-run runner doesn't have ("User interaction is not
+      # allowed. (-25308)"). Instead, write the exact "auths" entry
+      # `docker login` would have produced directly into a job-local
+      # config.json - docker push/build read that entry as-is and never
+      # consult any credential helper for a registry that already has a
+      # literal auth string configured. Same fix applied to uber/
+      # notification-service/chowdeck/authentication.
+      - name: Log in to GHCR
+        run: |
+          export DOCKER_CONFIG="$RUNNER_TEMP/.docker"
+          mkdir -p "$DOCKER_CONFIG"
+          AUTH=$(printf '%s:%s' "${{ github.actor }}" "${{ secrets.GITHUB_TOKEN }}" | base64 | tr -d '\n')
+          printf '{"auths":{"ghcr.io":{"auth":"%s"}}}' "$AUTH" > "$DOCKER_CONFIG/config.json"
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> "$GITHUB_ENV"
+
+      - name: Deploy to the platform's shared cluster (opay namespace)
+        env:
+          GHCR_ACTOR: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: make k8s-deploy

@@ -1,0 +1,33 @@
+--- ==================================
+create wallet end point
+--- ===================================
+{
+  "first_name": "Kazeem",
+  "last_name": "Sodiq",
+  "email": "kazeem@example.com",
+  "phone": "08012345678",
+  "password": "Password123"
+}
+
+--- ================================
+GETWALLET BY USERID 
+--- ================================
+http://localhost:8080/wallet/user/9d64cf85-c8f8-45a5-a7b8-4b4efed3c87f
+
+--- =================================
+GETWALLET BY WALLETID 
+--- =================================
+http://localhost:8080/wallet/7b24f0f0-f5d5-41e3-a82f-6a8bde2d4b61
+
+--- ================================
+monnify generated token 
+--- ================================
+token, err := monnifyClient.Authenticate(context.Background())
+if err != nil {
+	log.Fatal(err)
+}
+
+log.Println("Monnify Access Token:", token)
+---- ===================
+Invoke-RestMethod -Method POST -Uri "http://localhost:8080/auth/register" -ContentType "application/json" -Body '{"first_name":"Kazeem","last_name":"Sodiq","email":"kazeem3@gmail.com","phone":"08012345670","password":"Password123"}'
+-=====================

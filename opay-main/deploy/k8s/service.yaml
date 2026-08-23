@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: opay
+  namespace: opay
+spec:
+  selector:
+    app: opay
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+    # PaymentService.CapturePayment - opay's own proto comment calls this
+    # "the" public gRPC contract other services call (chowdeck today; the
+    # api-gateway BFF once it deploys). Was missing here even though the
+    # container has served gRPC on this port since gRPC support was added
+    # (cmd/main.go, GRPC_PORT) - in-cluster callers had no way to reach it.
+    - name: grpc
+      port: 50052
+      targetPort: 50052
